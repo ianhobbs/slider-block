@@ -3,8 +3,15 @@ version: 2
 # Two npm/composer manifests live here: the plugin itself at the repo root, and the
 # Kirby test harness under dev/. Neither ships to consumers — releases carry the
 # pre-built index.js/index.css only — so everything below is build/test tooling.
+#
+# Dependabot reads this file from the default branch only, so it covers both lines:
+#   main — the 3.x line, Kirby 6 / Vue 3 Panel
+#   2.x  — the Kirby 5 / Vue 2 maintenance line (target-branch: "2.x")
+# Each line ignores the other's majors: one Panel bundle can't serve Vue 2 and Vue 3.
 
 updates:
+  # ── main (3.x, Kirby 6) ────────────────────────────────────────────────────
+
   # Plugin build toolchain (kirbyup and its transitive vite/esbuild/postcss).
   - package-ecosystem: npm
     directory: /
@@ -15,15 +22,6 @@ updates:
       build-toolchain:
         patterns:
           - "*"
-    ignore:
-      # The Kirby 5 Panel is Vue 2, so kirbyup must stay on the Vue 2 plugin line.
-      # Vue 3 arrives with the v2.0.0 / Kirby 6 split, not as an update here.
-      - dependency-name: vue
-        versions: [">=3.0.0"]
-      - dependency-name: "@vitejs/plugin-vue2"
-        update-types: [version-update:semver-major]
-      - dependency-name: "@vitejs/plugin-vue2-jsx"
-        update-types: [version-update:semver-major]
 
   # Plugin composer manifest — runtime require/conflict constraints.
   - package-ecosystem: composer
@@ -32,10 +30,9 @@ updates:
       interval: weekly
     open-pull-requests-limit: 5
     ignore:
-      # composer.json pins the v1 line to Kirby 5 via `conflict`; a K6 bump is a
-      # deliberate major-version effort, not a dependency update.
+      # The `conflict` range is set by hand when the 3.x port lands.
       - dependency-name: getkirby/cms
-        update-types: [version-update:semver-major]
+        versions: [">=7.0.0"]
 
   # Pest test harness. Test-only, never released.
   - package-ecosystem: composer
@@ -49,4 +46,59 @@ updates:
           - "*"
     ignore:
       - dependency-name: getkirby/cms
-        update-types: [version-update:semver-major]
+        versions: [">=7.0.0"]
+
+  # ── 2.x (Kirby 5 maintenance) ──────────────────────────────────────────────
+
+  - package-ecosystem: npm
+    directory: /
+    target-branch: "2.x"
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      build-toolchain-2x:
+        patterns:
+          - "*"
+    ignore:
+      # The Kirby 5 Panel is Vue 2. kirbyup 4 is the Vue 3 build (it swaps
+      # @vitejs/plugin-vue2 for @vitejs/plugin-vue and pulls in vue 3), so it is
+      # blocked by name: vue arrives transitively and its own ignore never fires.
+      - dependency-name: kirbyup
+        versions: [">=4.0.0"]
+      - dependency-name: vue
+        versions: [">=3.0.0"]
+      - dependency-name: "@vitejs/plugin-vue2"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@vitejs/plugin-vue2-jsx"
+        update-types: ["version-update:semver-major"]
+
+  - package-ecosystem: composer
+    directory: /
+    target-branch: "2.x"
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    ignore:
+      # composer.json pins 2.x to Kirby 5 via `conflict`.
+      - dependency-name: getkirby/cms
+        versions: [">=6.0.0"]
+
+  - package-ecosystem: composer
+    directory: /dev
+    target-branch: "2.x"
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      test-harness-2x:
+        patterns:
+          - "*"
+    ignore:
+      # A version range, not update-types: the update-types rule let the
+      # ^5.0 → ^6.0 bump through as #8.
+      - dependency-name: getkirby/cms
+        versions: [">=6.0.0"]
+      # Kirby MCP majors track Kirby majors (1.x is the Kirby 5 line).
+      - dependency-name: bnomei/kirby-mcp
+        versions: [">=2.0.0"]

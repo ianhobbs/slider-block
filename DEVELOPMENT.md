@@ -1,5 +1,28 @@
 # Development Guide — slider-block
 
+## Branches
+
+- `main` is the **3.x line** (Kirby 6, Vue 3 Panel). It is in development: kirbyup 4 and the
+  Kirby 6 dev harness are in, but the plugin code, `composer.json`'s `conflict` pin and
+  `assets/dist/` are still the 2.0.1 ones until the port lands. Run `composer update` in `dev/`
+  before running the suite here, so it installs Kirby 6.
+- `2.x` is the **Kirby 5 line**, cut from `v2.0.1` on 2026-11-30: bug and security fixes only,
+  tagged `v2.0.x` on that branch. Its DEVELOPMENT.md covers releasing from it.
+- Branches are named after the plugin's major version, not Kirby's. Composer reads `2.x` as
+  `2.x-dev`, so `^2.0@dev` finds it with no `branch-alias`. The Kirby version goes in the
+  README table and release titles instead.
+- One Panel bundle can't serve both Vue 2 and Vue 3, so no release spans Kirby 5 and 6.
+  **Never merge one branch into the other.** A fix both lines need goes in twice: commit it
+  on one branch, then `git cherry-pick` it onto the other.
+- Work on 2.x in a second worktree, so each checkout keeps its own `dev/vendor`:
+
+  ```bash
+  git worktree add ../2026-sliderPlugin-2x 2.x
+  ```
+
+- `.github/dependabot.yml` covers both lines, because Dependabot reads it from `main` only.
+  Each line ignores the other's majors.
+
 ## How this repo is laid out
 
 The repo root is **only the plugin** — the files Kirby loads and the files a consumer

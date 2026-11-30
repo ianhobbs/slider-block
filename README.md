@@ -10,6 +10,16 @@ Swiper ships pre-bundled with the plugin — no CDN, no npm, and no build step r
 
 **Current release:** 2.0.1 · **Requires:** Kirby 5 · PHP 8.3+
 
+> `main` is the 3.x line, for Kirby 6. It is in development and not released yet.
+> `composer require ianhobbs/slider-block` installs 2.0.1, for Kirby 5, whose code and docs live
+> on the [`2.x` branch](https://github.com/ianhobbs/slider-block/tree/2.x).
+
+| Kirby | Slider Block | Composer constraint | Status |
+|---|---|---|---|
+| 6 | 3.x | `^3.0` | In development, not released |
+| 5 | 2.x | `^2.0` | Bug and security fixes |
+| 5 | 1.x (`ianhobbs/kirby-slider-block`) | — | No further releases |
+
 > **2.0.0 renamed the package**; the 1.x line receives no further releases. Upgrading is a
 > one-line Composer change — see [Upgrading from 1.x](#upgrading-from-1x).
 
