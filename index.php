@@ -20,7 +20,7 @@ class_alias(SliderBlock::class, 'IanHobbs\\Swiper\\SwiperBlock');
 
 Kirby::plugin('ianhobbs/slider-block', [
 
-    'version' => '2.0.1',
+    'version' => '2.0.3',
 
     // Set injectAssets to false to skip the automatic asset injection entirely
     // (e.g. when Swiper is already bundled/loaded globally by the site).
