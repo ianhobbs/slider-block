@@ -26,7 +26,7 @@ Kirby::plugin('ianhobbs/slider-block', [
     // (e.g. when Swiper is already bundled/loaded globally by the site).
     //
     // The block ships one stylesheet and one script in assets/dist, each
-    // bundling Swiper (v14.3.0, MIT) with the block's own code. Both are served
+    // bundling Swiper (v14.4.0, MIT) with the block's own code. Both are served
     // from the site's own origin, so a strict CSP needs no extra hosts.
     'options' => [
         'injectAssets' => true,
