@@ -1,5 +1,31 @@
 # Development Guide — slider-block
 
+This guide covers the **2.x line** (Kirby 5, Vue 2 Panel), which lives on the `2.x` branch.
+
+## Branches
+
+- `2.x` is the Kirby 5 line: **bug and security fixes only**, tagged `v2.0.x` on this branch.
+  It was cut from `v2.0.1` on 2026-11-30.
+- `main` is the 3.x line (Kirby 6, Vue 3 Panel). New features go there.
+- Branches are named after the plugin's major version, not Kirby's. Composer reads `2.x` as
+  `2.x-dev`, so `^2.0@dev` finds it with no `branch-alias`. The Kirby version goes in the
+  README table and release titles instead.
+- One Panel bundle can't serve both Vue 2 and Vue 3, so no release spans Kirby 5 and 6.
+  **Never merge one branch into the other.** A fix both lines need goes in twice: commit it
+  on one branch, then `git cherry-pick` it onto the other.
+- Changes reach `2.x` through a PR based on it (`gh pr create --base 2.x`), as they do on
+  `main`.
+- Work on 2.x in a second worktree, so each checkout keeps its own `dev/vendor` (Kirby 5 here,
+  Kirby 6 on `main`):
+
+  ```bash
+  git worktree add ../2026-sliderPlugin-2x 2.x
+  ```
+
+- Dependabot reads its config from `main` only. The entries for this branch use
+  `target-branch: "2.x"` and ignore the Kirby 6 / Vue 3 majors (`getkirby/cms` 6,
+  `kirbyup` 4, `vue` 3).
+
 ## How this repo is laid out
 
 The repo root is **only the plugin** — the files Kirby loads and the files a consumer
@@ -332,9 +358,12 @@ template that hardcoded the old path rather than resolving it through `$plugin->
 5. Commit everything, **then** tag — the tag must contain the version bump:
 
    ```bash
-   git tag -a vx.y.z -m "vx.y.z — summary"
-   git push origin main --follow-tags
+   git tag -a v2.0.x -m "v2.0.x — summary"
+   git push origin v2.0.x
    ```
+
+   On this line, tag the merged commit on `2.x` (pulled back after the PR merges), never a
+   commit on `main`. Title the GitHub Release with the Kirby version, e.g. `v2.0.2 (Kirby 5)`.
 
 6. Verify the tag is what you think it is:
 
