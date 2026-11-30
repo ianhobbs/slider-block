@@ -13,6 +13,7 @@
 /.claude/           export-ignore
 /dev/               export-ignore
 /src/               export-ignore
+/maintenance/       export-ignore
 
 /.gitattributes     export-ignore
 /.mcp.json          export-ignore

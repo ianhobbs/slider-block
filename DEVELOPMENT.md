@@ -1,5 +1,8 @@
 # Development Guide — slider-block
 
+This guide covers the **3.x line** (Kirby 6, Vue 3 Panel) on `main`. **For a release, work
+through [`maintenance/CHECKLIST.md`](maintenance/CHECKLIST.md).**
+
 ## Branches
 
 - `main` is the **3.x line** (Kirby 6, Vue 3 Panel). It is in development: kirbyup 4 and the
@@ -342,6 +345,9 @@ template that hardcoded the old path rather than resolving it through `$plugin->
 ---
 
 ## Release checklist
+
+This is the short form. The tick-box procedure with every command is
+[`maintenance/CHECKLIST.md`](maintenance/CHECKLIST.md).
 
 1. Update the version in all four places it is written: `'version' => 'x.y.z'` in
    `index.php`, `"version"` in `package.json` and `package-lock.json` (twice — the root
