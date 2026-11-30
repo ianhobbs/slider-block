@@ -5,10 +5,9 @@ through [`maintenance/CHECKLIST.md`](maintenance/CHECKLIST.md).**
 
 ## Branches
 
-- `main` is the **3.x line** (Kirby 6, Vue 3 Panel). It is in development: kirbyup 4 and the
-  Kirby 6 dev harness are in, but the plugin code, `composer.json`'s `conflict` pin and
-  `assets/dist/` are still the 2.0.1 ones until the port lands. Run `composer update` in `dev/`
-  before running the suite here, so it installs Kirby 6.
+- `main` is the **3.x line** (Kirby 6, Vue 3 Panel), not released yet. The port is done (see
+  [Kirby 6 port](#kirby-6-port-3x) below); 3.0.0 is still to be tagged. Run `composer update`
+  in `dev/` after switching to `main` from the 2.x worktree's setup, so it installs Kirby 6.
 - `2.x` is the **Kirby 5 line**, cut from `v2.0.1` on 2026-11-30: bug and security fixes only,
   tagged `v2.0.x` on that branch. Its DEVELOPMENT.md covers releasing from it.
 - Branches are named after the plugin's major version, not Kirby's. Composer reads `2.x` as
@@ -64,7 +63,7 @@ never receive it.
 
 - PHP ≥ 8.3
 - Composer
-- Node ≥ 18 — only if you are changing the Panel component (`src/`)
+- Node ≥ 24 (`nvm use` reads `.nvmrc`) — only if you are changing the Panel component (`src/`). kirbyup 4 needs it
 
 ---
 
@@ -271,13 +270,13 @@ npm install
 npm run build            # both of the below
 npm run build:panel      # src/index.js       → index.js / index.css  (plugin root)
 npm run build:frontend   # src/frontend/*     → assets/dist/*
-npm run dev              # kirbyup dev server, hot-reloads on src/ changes
+npm run dev              # kirbyup dev server, hot-reloads on src/ changes; writes index.dev.js
 ```
 
 ### Frontend bundle — `src/frontend/` → `assets/dist/`
 
 `assets/dist/slider-block.js` and `.css` are what the snippet loads on the site. Each bundles
-**Swiper 14.3.0 (MIT)** with the block's own code, via esbuild.
+**Swiper 14.4.0 (MIT)** with the block's own code, via esbuild.
 
 Edit the sources, never the output:
 
@@ -306,9 +305,12 @@ uncommitted or stale bundle ships a plugin whose frontend does nothing. Note tha
 The plugin root is the only location Kirby auto-loads Panel assets from.
 
 Built with [kirbyup](https://github.com/johannschopplich/kirbyup), the official Kirby Panel
-plugin bundler. It compiles SFCs against the Panel's bundled Vue 2.7 runtime (instead of
-shipping a second copy of Vue) and strips `process.env` references that would crash in the
-browser.
+plugin bundler. kirbyup 4 builds an ES module that imports `vue` from the Panel's own Vue 3
+runtime (Kirby 6 provides it through an import map) instead of shipping a second copy of Vue.
+
+`npm run dev` writes `index.dev.js`, and Kirby 6 loads that **instead of** `index.js` whenever it
+exists. It's gitignored; delete it after a dev session, or the Panel keeps running the dev
+build.
 
 When you remove a field from the blueprint, check `src/SliderBlock.vue` for computed properties
 still reading it — the Panel preview fails silently, falling back to a default that no longer
@@ -343,6 +345,41 @@ Asset URLs moved with the plugin id to `/media/plugins/ianhobbs/slider-block/`, 
 template that hardcoded the old path rather than resolving it through `$plugin->asset()`.
 
 ---
+
+## Kirby 6 port (3.x)
+
+Done on `feat/kirby6`, 2026-11-30, against Kirby 6.0.0 (PHP 8.4). What changed, and why:
+
+- **`$field->url()` is gone.** Kirby 6 dropped the `url()` alias for `toUrl()`. The slide's CTA
+  link now uses `toUrl()`, which exists in Kirby 5 too, escaped with `esc()` as Kirby's own
+  image block does. It was the only failing test on Kirby 6.
+- **Files inside a structure reach the Panel as UUIDs.** In a block, a files field nested in the
+  `slides` structure arrives as `["file://…"]`, not as file objects with a `url`, so the
+  preview thumbnails were blank. `SliderBlock.vue` now resolves them with one
+  `$panel.get('items/files', { query: { items } })` call, the request Kirby's own files-field
+  preview uses, and caches the result.
+- **Toolchain:** kirbyup `^4.0.0` (vite 8, Vue 3.5), Node 24 (`.nvmrc`). The `overrides` block
+  is gone: it pinned vite 6 for the Vue 2 plugin and was holding kirbyup 4 on the wrong vite.
+  kirbyup 4 renamed `serve` to `dev`.
+- **Pin and switch-off:** `composer.json` has `"conflict": {"getkirby/cms": "<6.0.0 || >=7.0.0"}`
+  and `extra.kirby.compatible: "^6.0"`; checked both ways with a path repository (Kirby 5
+  conflicts, Kirby 6 installs). ZIP and git-clone installs never see that rule, so
+  `classes/Compat.php` makes `index.php` register nothing on any other Kirby and log why
+  (`CompatTest`, and a CI job that loads the plugin on a bare Kirby 5).
+- **CI:** `.github/workflows/tests.yml` runs Kirby 6 · PHP 8.3 and 8.5, plus the Kirby 5
+  switch-off check.
+- **Unchanged and checked:** the Options API component, `k-icon`, `@dblclick="open"` and every
+  Panel CSS variable it uses all carry over. The frontend bundle doesn't depend on Kirby and
+  builds byte-identical to 2.0.3's.
+
+Checked in the browser on Kirby 6.0.0: the preview shows all thumbnails, slide count, height,
+effect and autoplay; the drawer opens with all five tabs and the slide form with its file;
+the page renders the slider (Swiper initialised, fade + autoplay, all images loaded); no
+console errors or Vue warnings. A 1.x `swiper` block also previews and edits, **if** the
+layout field's `fieldsets` lists `swiper` — otherwise its drawer is empty, on Kirby 5 too.
+
+Also fixed on the way, and worth cherry-picking to `2.x`: the Controls tab asked for an icon
+called `panel`, which neither Kirby 5 nor 6 has; it's `settings` now.
 
 ## Release checklist
 

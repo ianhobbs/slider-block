@@ -412,7 +412,7 @@ tabs:
   # ── Tab 4: Controls ──────────────────────────────────────────────────────────
   controls:
     label: Controls
-    icon: panel
+    icon: settings
     fields:
 
       show_navigation:

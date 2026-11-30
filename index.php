@@ -1,6 +1,7 @@
 <?php
 
 @include_once __DIR__ . '/vendor/autoload.php';
+require_once __DIR__ . '/classes/Compat.php';
 require_once __DIR__ . '/classes/SliderBlock.php';
 
 /**
@@ -11,7 +12,16 @@ require_once __DIR__ . '/classes/SliderBlock.php';
  */
 
 use Kirby\Cms\App as Kirby;
+use IanHobbs\Slider\Compat;
 use IanHobbs\Slider\SliderBlock;
+
+// 3.x is Kirby 6 only. On any other Kirby (a ZIP or git-clone install that
+// Composer's `conflict` rule never saw) register nothing and log why, rather
+// than load a Vue 3 Panel bundle into a Vue 2 Panel.
+if (Compat::supported() === false) {
+    error_log(Compat::message());
+    return;
+}
 
 // 1.x namespace and class name. Templates and snippets in the wild type-hint
 // `\IanHobbs\Swiper\SwiperBlock`, so the old name keeps resolving to the new
@@ -26,7 +36,7 @@ Kirby::plugin('ianhobbs/slider-block', [
     // (e.g. when Swiper is already bundled/loaded globally by the site).
     //
     // The block ships one stylesheet and one script in assets/dist, each
-    // bundling Swiper (v14.3.0, MIT) with the block's own code. Both are served
+    // bundling Swiper (v14.4.0, MIT) with the block's own code. Both are served
     // from the site's own origin, so a strict CSP needs no extra hosts.
     'options' => [
         'injectAssets' => true,

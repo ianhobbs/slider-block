@@ -37,6 +37,12 @@
 
 <script>
 export default {
+  data() {
+    return {
+      fileUrls: {}, // file UUID → image url (or null when it can't be found)
+    };
+  },
+
   computed: {
     slides() {
       return Array.isArray(this.content?.slides) ? this.content.slides : [];
@@ -53,6 +59,17 @@ export default {
     // Show up to 5 thumbs in the collapsed preview
     previewSlides() {
       return this.slides.slice(0, 5);
+    },
+
+    // Kirby 6 hands a files field nested in a structure to the Panel as UUID
+    // strings ("file://…"), not as file objects with a url, so the preview has
+    // to look its images up. One string key, so the watcher only fires when
+    // the set of images actually changes.
+    unresolvedKey() {
+      return this.previewSlides
+        .map((slide) => slide?.image?.[0])
+        .filter((file) => typeof file === 'string' && !(file in this.fileUrls))
+        .join(',');
     },
 
     effectLabel() {
@@ -79,16 +96,56 @@ export default {
     },
   },
 
+  watch: {
+    unresolvedKey: {
+      immediate: true,
+      handler(key) {
+        if (key) this.resolveFiles(key.split(','));
+      },
+    },
+  },
+
   methods: {
+    /**
+     * Look up file UUIDs through the Panel's own `items/files` request, the
+     * one Kirby's files field preview uses. One request for all thumbs; a
+     * file that no longer exists (or a failed request) caches as null, so it
+     * isn't asked for again and its thumb stays blank.
+     */
+    async resolveFiles(ids) {
+      let items = [];
+      try {
+        ({ items = [] } = await this.$panel.get('items/files', {
+          query: { items: ids.join(',') },
+        }));
+      } catch (e) {
+        // fall through: every id resolves to null below
+      }
+      const urls = { ...this.fileUrls };
+      ids.forEach((id, i) => {
+        urls[id] = items[i]?.image?.url ?? items[i]?.url ?? null;
+      });
+      this.fileUrls = urls;
+    },
+
+    // The first image of a slide: a UUID to look up, or a file object (the
+    // shape blocks carry when the value comes from somewhere already resolved).
+    imageUrl(slide) {
+      const file = slide?.image?.[0];
+      if (!file) return null;
+      if (typeof file === 'string') return this.fileUrls[file] ?? null;
+      return file.url ?? file.image?.url ?? null;
+    },
+
     /**
      * Build an inline background-image style for the preview thumbnail.
      * Uses the first file in the image structure field.
      */
     thumbStyle(slide) {
-      const file = slide?.image?.[0];
-      if (!file?.url) return {};
+      const url = this.imageUrl(slide);
+      if (!url) return {};
       return {
-        backgroundImage: `url(${file.url})`,
+        backgroundImage: `url(${JSON.stringify(url)})`,
         backgroundSize: 'cover',
         backgroundPosition: 'center',
       };

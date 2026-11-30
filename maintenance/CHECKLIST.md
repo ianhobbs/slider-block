@@ -7,12 +7,12 @@ the `2.x` branch.
 
 ## Once, before the first 3.x release (3.0.0)
 
-`main` still carries 2.0.1's plugin code. Before tagging 3.0.0:
+The Kirby 6 port is done (2026-11-30). Before tagging 3.0.0:
 
-- [ ] Kirby 6 port done: `src/SliderBlock.vue` checked against the Kirby 6 `k-block` API
-- [ ] `composer.json`: `"conflict": { "getkirby/cms": "<6.0.0 || >=7.0.0" }`, and the keywords say `kirby6`
-- [ ] `dev/`: `composer update`, so `dev/kirby` is Kirby 6. `php -r 'echo json_decode(file_get_contents("dev/kirby/composer.json"))->version;'`
-- [ ] CI on `main`: copy `.github/workflows/tests.yml` from `2.x` with `kirby: '^6.0'` and `branches: [main]`
+- [x] Kirby 6 port done: `src/SliderBlock.vue` checked against the Kirby 6 `k-block` API (DEVELOPMENT.md, "Kirby 6 port")
+- [x] `composer.json`: `"conflict": { "getkirby/cms": "<6.0.0 || >=7.0.0" }`, and the keywords say `kirby6`
+- [x] `dev/`: `composer update`, so `dev/kirby` is Kirby 6. `php -r 'echo json_decode(file_get_contents("dev/kirby/composer.json"))->version;'`
+- [x] CI on `main`: `.github/workflows/tests.yml` runs Kirby 6 · PHP 8.3/8.5 and a Kirby 5 switch-off check
 - [ ] Decide on the 1.x fallbacks (DEVELOPMENT.md, "The 1.x compatibility surface"), and `LegacyCompatTest.php` with them
 - [ ] README: requirements say Kirby 6, the version table says 3.x is released, the badge says Kirby 6
 - [ ] Version `3.0.0` everywhere (below). Mark a beta as a pre-release (`gh release create … --prerelease`)

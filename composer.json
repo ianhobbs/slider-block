@@ -4,7 +4,10 @@
   "type": "kirby-plugin",
   "license": "MIT",
   "authors": [
-    { "name": "Ian Hobbs", "email": "admin@ianhobbsmedia.com" }
+    {
+      "name": "Ian Hobbs",
+      "email": "admin@ianhobbsmedia.com"
+    }
   ],
   "keywords": [
     "kirby",
@@ -13,17 +16,20 @@
     "layout-block",
     "swiper",
     "slider",
-    "kirby5"
+    "kirby6"
   ],
   "require": {
     "php": ">=8.3",
     "getkirby/composer-installer": "^1.2"
   },
   "conflict": {
-    "getkirby/cms": "<5.0.0 || >=6.0.0"
+    "getkirby/cms": "<6.0.0 || >=7.0.0"
   },
   "extra": {
-    "installer-name": "slider-block"
+    "installer-name": "slider-block",
+    "kirby": {
+      "compatible": "^6.0"
+    }
   },
   "config": {
     "optimize-autoloader": true,

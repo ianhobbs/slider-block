@@ -1,0 +1,73 @@
+name: Tests
+
+# main is the 3.x line and runs on Kirby 6 only (the 2.x branch is the Kirby 5
+# line, with its own copy of this workflow). Each cell installs Kirby into dev/
+# and runs the Pest suite against the plugin in the repository root, which
+# dev/site/plugins/slider-block symlinks to.
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  tests:
+    name: Kirby ${{ matrix.kirby }} · PHP ${{ matrix.php }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # lowest supported PHP, then the newest
+          - { kirby: '^6.0', php: '8.3' }
+          - { kirby: '^6.0', php: '8.5' }
+    defaults:
+      run:
+        working-directory: dev
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: gd, mbstring, zip
+          coverage: none
+
+      # --with pins Kirby for this run only, within dev/composer.json's range
+      - name: Install Kirby ${{ matrix.kirby }}
+        run: composer update --no-interaction --no-progress --prefer-dist -W --with "getkirby/cms:${{ matrix.kirby }}"
+
+      - name: Run the suite
+        run: composer test
+
+  kirby5:
+    # ZIP and git-clone installs never see the Composer `conflict` rule, so
+    # 3.x must switch itself off on a Kirby 5 site instead of breaking its Panel
+    name: Kirby 5 · plugin switches itself off
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: gd, mbstring, zip
+          coverage: none
+
+      # a bare Kirby 5 outside dev/, whose dev tools need Kirby 6
+      - name: Install Kirby 5
+        run: |
+          mkdir "$RUNNER_TEMP/kirby5" && cd "$RUNNER_TEMP/kirby5"
+          echo '{"config":{"allow-plugins":{"getkirby/composer-installer":true}}}' > composer.json
+          composer require --no-interaction --no-progress --prefer-dist "getkirby/cms:^5.0"
+
+      - name: Load the plugin
+        run: |
+          cd "$RUNNER_TEMP/kirby5"
+          php -r '
+            require "kirby/bootstrap.php";
+            require getenv("GITHUB_WORKSPACE") . "/index.php";
+            $plugin = Kirby\Cms\App::plugin("ianhobbs/slider-block");
+            echo $plugin === null ? "switched off, as expected\n" : "registered on Kirby 5\n";
+            exit($plugin === null ? 0 : 1);
+          '

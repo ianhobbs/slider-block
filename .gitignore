@@ -52,3 +52,10 @@ dev/slider-block-media.png
 dev/slider-block-media.jpg
 Slider-social-image.sketch
 slider-block-media.jpg
+
+# kirbyup 4 dev server output. Kirby 6 loads index.dev.js instead of index.js when it
+# exists, so it must never be committed or shipped.
+/index.dev.js
+
+# Browser automation output
+/.playwright-mcp/

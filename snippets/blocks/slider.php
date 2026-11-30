@@ -186,7 +186,7 @@ $captionFont      = $block->captionFontClass();
         <?php if ($slide->link()->isNotEmpty()) : ?>
         <a
           class="slider-slide__cta"
-          href="<?= $slide->link()->url() ?>"
+          href="<?= esc((string) $slide->link()->toUrl()) ?>"
         ><?= $slide->link_text()->or('Learn more')->html() ?></a>
         <?php endif ?>
 

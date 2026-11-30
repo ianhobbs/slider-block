@@ -8,10 +8,10 @@ A [Kirby CMS](https://getkirby.com). layout block plugin that renders a full-fea
 
 Swiper ships pre-bundled with the plugin — no CDN, no npm, and no build step required to use it. No site config required either: images are handled entirely by the plugin.
 
-**Current release:** 2.0.1 · **Requires:** Kirby 5 · PHP 8.3+
+**Current release:** 2.0.3 (Kirby 5) · **This branch:** 3.x for Kirby 6, unreleased · PHP 8.3+
 
-> `main` is the 3.x line, for Kirby 6. It is in development and not released yet.
-> `composer require ianhobbs/slider-block` installs 2.0.1, for Kirby 5, whose code and docs live
+> `main` is the 3.x line, for Kirby 6: ported, but not released yet.
+> `composer require ianhobbs/slider-block` installs 2.0.3, for Kirby 5, whose code and docs live
 > on the [`2.x` branch](https://github.com/ianhobbs/slider-block/tree/2.x).
 
 | Kirby | Slider Block | Composer constraint | Status |
@@ -102,7 +102,7 @@ copy of the old snippet.
 
 No template changes needed. When a page contains a Slider block, the snippet automatically injects Swiper and the plugin CSS **once per page load** — the first block to render claims the injection, so a page with several Slider blocks down it still loads Swiper once. Everything is self-contained.
 
-The whole frontend is **two same-origin files** — `assets/dist/slider-block.css` and `assets/dist/slider-block.js` — each bundling Swiper 14.3.0 (MIT) with the block's own code. No CDN dependency, and **nothing to allow in a Content-Security-Policy**. See [Content-Security-Policy](#content-security-policy).
+The whole frontend is **two same-origin files** — `assets/dist/slider-block.css` and `assets/dist/slider-block.js` — each bundling Swiper 14.4.0 (MIT) with the block's own code. No CDN dependency, and **nothing to allow in a Content-Security-Policy**. See [Content-Security-Policy](#content-security-policy).
 
 Only the Swiper modules the block can actually use are compiled in; the rest (cube/flip/cards effects, thumbs, zoom, parallax, scrollbar, grid, virtual, hash and history navigation) are dropped at build time — roughly a quarter off both the JavaScript and the CSS, gzipped.
 
@@ -632,13 +632,15 @@ JavaScript — no build step needed.
 
 ### Panel build
 
+Needs Node 24+ (`nvm use` reads `.nvmrc`).
+
 ```bash
 npm install
 npm run build      # compiles src/ → index.js + index.css (plugin root)
-npm run dev        # kirbyup dev server with hot reload
+npm run dev        # kirbyup dev server with hot reload; writes index.dev.js
 ```
 
-The bundle is built with [kirbyup](https://github.com/johannschopplich/kirbyup), Kirby's official Panel plugin bundler — it compiles against the Panel's own Vue 2.7 runtime, and Kirby auto-loads `index.js` / `index.css` from the plugin root.
+The bundle is built with [kirbyup](https://github.com/johannschopplich/kirbyup) 4, Kirby's official Panel plugin bundler — it compiles against the Kirby 6 Panel's own Vue 3 runtime, and Kirby auto-loads `index.js` / `index.css` from the plugin root. While `index.dev.js` exists Kirby 6 loads it instead of `index.js`, so delete it when you stop the dev server.
 
 ### Deployment
 
