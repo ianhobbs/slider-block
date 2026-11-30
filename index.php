@@ -23,14 +23,9 @@ if (Compat::supported() === false) {
     return;
 }
 
-// 1.x namespace and class name. Templates and snippets in the wild type-hint
-// `\IanHobbs\Swiper\SwiperBlock`, so the old name keeps resolving to the new
-// class. Remove with the 1.x line.
-class_alias(SliderBlock::class, 'IanHobbs\\Swiper\\SwiperBlock');
-
 Kirby::plugin('ianhobbs/slider-block', [
 
-    'version' => '2.0.1',
+    'version' => '3.0.0',
 
     // Set injectAssets to false to skip the automatic asset injection entirely
     // (e.g. when Swiper is already bundled/loaded globally by the site).
@@ -81,33 +76,21 @@ Kirby::plugin('ianhobbs/slider-block', [
     // ── Blueprints ───────────────────────────────────────────────────────────
     // Explicit registration required — auto-discovery fails when the plugin
     // is symlinked from outside site/plugins/ (rootRelativePath becomes null).
-    //
-    // `blocks/swiper` and `files/swiper-image` are the 1.x names, aliased to the
-    // same files. A layout field on an existing site still lists `swiper` in its
-    // fieldsets, and every uploaded slide image still carries
-    // `template: swiper-image` in its content file — neither resolves without
-    // these. Remove with the 1.x line.
     'blueprints' => [
-        'blocks/slider'       => __DIR__ . '/blueprints/blocks/slider.yml',
-        'files/slider-image'  => __DIR__ . '/blueprints/files/slider-image.yml',
-        'blocks/swiper'       => __DIR__ . '/blueprints/blocks/slider.yml',
-        'files/swiper-image'  => __DIR__ . '/blueprints/files/slider-image.yml',
+        'blocks/slider'      => __DIR__ . '/blueprints/blocks/slider.yml',
+        'files/slider-image' => __DIR__ . '/blueprints/files/slider-image.yml',
     ],
 
     // ── Snippets ─────────────────────────────────────────────────────────────
     // Same reason — must be explicit when symlinked outside site/plugins/.
     'snippets' => [
         'blocks/slider' => __DIR__ . '/snippets/blocks/slider.php',
-        'blocks/swiper' => __DIR__ . '/snippets/blocks/slider.php',
     ],
 
     // ── Block models ────────────────────────────────────────────────────────
     // Custom model centralises the block's computed values (JS config, aspect
     // CSS, thumb presets, responsive `sizes`) so the snippet stays markup-only.
-    // Both types map to the one model — see SliderBlock::BLOCK_TYPES for why
-    // `swiper` is still registered.
     'blockModels' => [
         'slider' => SliderBlock::class,
-        'swiper' => SliderBlock::class,
     ],
 ]);

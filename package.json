@@ -1,6 +1,6 @@
 {
   "name": "ianhobbs-slider-block",
-  "version": "2.0.1",
+  "version": "3.0.0",
   "description": "Kirby CMS layout block plugin — Swiper 14 carousel with Panel editor and image cropping",
   "private": true,
   "type": "module",

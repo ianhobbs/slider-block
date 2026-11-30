@@ -17,6 +17,7 @@
 
 /.gitattributes     export-ignore
 /.mcp.json          export-ignore
+/.nvmrc            export-ignore
 /.gitignore         export-ignore
 /CLAUDE.md          export-ignore
 /DEVELOPMENT.md     export-ignore

@@ -84,14 +84,11 @@ export default {
 
     // Fixed Height replaced the old Aspect Ratio field: 0 means each slide
     // follows its image's native ratio, anything else is an explicit container
-    // height in the chosen unit. `slider_height` / `slider_height_unit` are the
-    // v1 keys, still read here so blocks saved before 2.0.0 label correctly —
-    // the same fallback SliderBlock::heightValue() applies on the PHP side.
+    // height in the chosen unit.
     heightLabel() {
-      const raw = this.content?.height ?? this.content?.slider_height;
-      const height = Number(raw) || 0;
+      const height = Number(this.content?.height) || 0;
       if (height <= 0) return 'Auto height';
-      const unit = this.content?.height_unit || this.content?.slider_height_unit || 'px';
+      const unit = this.content?.height_unit || 'px';
       return `${height}${unit}`;
     },
   },

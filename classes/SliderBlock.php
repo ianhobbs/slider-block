@@ -22,15 +22,8 @@ class SliderBlock extends Block
     /** Plugin id, and the prefix every option of ours hangs off. */
     public const PLUGIN_ID = 'ianhobbs.slider-block';
 
-    /**
-     * Block types this model answers to. 2.0.0 renamed the type from `swiper`
-     * to `slider`, and the type is written into every saved content file, so
-     * `swiper` stays registered as an alias — dropping it would blank every
-     * block an existing site has already saved. Remove with the 1.x line.
-     *
-     * @var list<string>
-     */
-    public const BLOCK_TYPES = ['slider', 'swiper'];
+    /** The block type this model answers to. */
+    public const BLOCK_TYPE = 'slider';
 
     /** One option read, under this plugin's own prefix. */
     public static function pluginOption(string $key, mixed $default = null): mixed
@@ -276,6 +269,12 @@ class SliderBlock extends Block
         return $out;
     }
 
+    /** The per-orientation srcset base name from site config. */
+    protected function srcsetBase(): string
+    {
+        return $this->orientationValue() === 'vertical' ? 'slider-vert' : 'slider-horiz';
+    }
+
     /**
      * The uncapped ladder for one format, as a Kirby srcset array.
      *
@@ -290,50 +289,6 @@ class SliderBlock extends Block
      * resolves — to the plain `slider-horiz` — and the markup is what it was
      * before 1.7.0.
      */
-    /**
-     * The site-config name of a named srcset or thumb preset, old name included.
-     *
-     * 2.0.0 renamed the four names a consuming site defines — `swiper-horiz`,
-     * `swiper-vert`, `swiper-lqip-horiz`, `swiper-lqip-vert` — to their
-     * `slider-` equivalents. Those live in the SITE's config.php, not here, so
-     * the rename cannot be applied for them: a site upgrading the plugin would
-     * otherwise lose every cropped thumb until it edited its own config. The new
-     * name wins whenever the site defines anything under it; the old one is used
-     * only when nothing new is defined and something old is.
-     *
-     * @param list<string> $suffixes format suffixes to look for (`slider-horiz-avif`)
-     */
-    protected static function resolveThumbName(
-        string $group,
-        string $new,
-        string $legacy,
-        array $suffixes = []
-    ): string {
-        foreach ([$new, $legacy] as $candidate) {
-            $names = [$candidate];
-
-            foreach ($suffixes as $suffix) {
-                $names[] = $candidate . '-' . $suffix;
-            }
-
-            foreach ($names as $name) {
-                if (kirby()->option($group . '.' . $name) !== null) {
-                    return $candidate;
-                }
-            }
-        }
-
-        return $new;
-    }
-
-    /** The per-orientation srcset base name from site config. */
-    protected function srcsetBase(): string
-    {
-        return $this->orientationValue() === 'vertical'
-            ? self::resolveThumbName('thumbs.srcsets', 'slider-vert', 'swiper-vert', $this->formats())
-            : self::resolveThumbName('thumbs.srcsets', 'slider-horiz', 'swiper-horiz', $this->formats());
-    }
-
     protected function ladder(string $format): array
     {
         if ($this->isNative()) {
@@ -432,9 +387,7 @@ class SliderBlock extends Block
         if ($this->isNative()) {
             return ['width' => 48, 'blur' => 4, 'quality' => 30, 'format' => 'webp'];
         }
-        return $this->orientationValue() === 'vertical'
-            ? self::resolveThumbName('thumbs.presets', 'slider-lqip-vert', 'swiper-lqip-vert')
-            : self::resolveThumbName('thumbs.presets', 'slider-lqip-horiz', 'swiper-lqip-horiz');
+        return $this->orientationValue() === 'vertical' ? 'slider-lqip-vert' : 'slider-lqip-horiz';
     }
 
     /**
@@ -553,7 +506,7 @@ class SliderBlock extends Block
 
                 foreach ($layout->columns() as $column) {
                     foreach ($column->blocks() as $block) {
-                        if (in_array($block->type(), self::BLOCK_TYPES, true) === false) {
+                        if ($block->type() !== self::BLOCK_TYPE) {
                             continue;
                         }
 
@@ -643,22 +596,15 @@ class SliderBlock extends Block
     }
 
     /**
-     * The raw Fixed Height content value, reading the v1 key when the v2 one is
-     * absent. 2.0.0 renamed `slider_height` / `slider_height_unit` to `height` /
-     * `height_unit`; content written by 1.x still carries the old keys, and a
-     * content migration would mean rewriting every page on the site, so both are
-     * read here instead. Drop the fallback once 1.x content is gone.
+     * The raw Fixed Height content value. Read through content()->get(), not
+     * $this->height(): Block::__call resolves field accessors, and fixedHeight()
+     * must not be confused with the `height` field it reads.
      *
      * @param 'height'|'height_unit' $key
      */
     protected function heightValue(string $key): ?string
     {
-        $legacy = $key === 'height' ? 'slider_height' : 'slider_height_unit';
-        $field  = $this->content()->get($key);
-
-        if ($field->isEmpty()) {
-            $field = $this->content()->get($legacy);
-        }
+        $field = $this->content()->get($key);
 
         return $field->isEmpty() ? null : $field->value();
     }
@@ -679,16 +625,6 @@ class SliderBlock extends Block
         $unit = in_array($unit, ['px', 'vh', 'svh', 'dvh'], true) ? $unit : 'px';
 
         return "{$value}{$unit}";
-    }
-
-    /**
-     * @deprecated 2.0.0 Renamed to fixedHeight(), matching the
-     *             `--slider-block-fixed-height` custom property it feeds. Kept
-     *             so snippets written against 1.x keep rendering.
-     */
-    public function sliderHeight(): ?string
-    {
-        return $this->fixedHeight();
     }
 
     /**

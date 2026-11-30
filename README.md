@@ -1,5 +1,5 @@
 ![Packagist Version](https://img.shields.io/packagist/v/ianhobbs/slider-block)
-![Kirby 5](https://img.shields.io/badge/Kirby-5-black)
+![Kirby 6](https://img.shields.io/badge/Kirby-6-black)
 ![License MIT](https://img.shields.io/badge/license-MIT-green)
 
 # Kirby Slider Block
@@ -8,20 +8,16 @@ A [Kirby CMS](https://getkirby.com). layout block plugin that renders a full-fea
 
 Swiper ships pre-bundled with the plugin — no CDN, no npm, and no build step required to use it. No site config required either: images are handled entirely by the plugin.
 
-**Current release:** 2.0.3 (Kirby 5) · **This branch:** 3.x for Kirby 6, unreleased · PHP 8.3+
+**Current release:** 3.0.0 · **Requires:** Kirby 6 · PHP 8.3+
 
-> `main` is the 3.x line, for Kirby 6: ported, but not released yet.
-> `composer require ianhobbs/slider-block` installs 2.0.3, for Kirby 5, whose code and docs live
-> on the [`2.x` branch](https://github.com/ianhobbs/slider-block/tree/2.x).
+On Kirby 5? Use [Slider Block 2.x](https://github.com/ianhobbs/slider-block/tree/2.x):
+`composer require ianhobbs/slider-block:^2.0`.
 
 | Kirby | Slider Block | Composer constraint | Status |
 |---|---|---|---|
-| 6 | 3.x | `^3.0` | In development, not released |
+| 6 | 3.x | `^3.0` | Released 2026-11-30 |
 | 5 | 2.x | `^2.0` | Bug and security fixes |
 | 5 | 1.x (`ianhobbs/kirby-slider-block`) | — | No further releases |
-
-> **2.0.0 renamed the package**; the 1.x line receives no further releases. Upgrading is a
-> one-line Composer change — see [Upgrading from 1.x](#upgrading-from-1x).
 
 ---
 
@@ -35,7 +31,7 @@ composer require ianhobbs/slider-block
 
 This installs to `site/plugins/slider-block/` — not `vendor/` — via
 [`getkirby/composer-installer`](https://github.com/getkirby/composer-installer), so Kirby
-auto-loads it.
+auto-loads it. Composer refuses to install 3.x next to Kirby 5.
 
 ### Manual
 
@@ -45,56 +41,53 @@ Clone into your site's `site/plugins/` directory:
 git clone https://github.com/ianhobbs/slider-block site/plugins/slider-block
 ```
 
+A ZIP or git copy of 3.x on a Kirby 5 site switches itself off and logs why, rather than
+breaking the Panel.
+
 ---
 
-## Upgrading from 1.x
+## Upgrading from 2.x
 
-2.0.0 renamed the package. Swap it in your `composer.json` — the 1.x package receives no
-further releases:
+Upgrade Kirby to 6 first, then the plugin:
+
+```bash
+composer require ianhobbs/slider-block:^3.0
+```
+
+Nothing else changes: the block type, field names, options, snippet markup, CSS classes and
+thumb preset names are the same as 2.x, so content saved by 2.x renders and edits as before.
+
+## Coming from 1.x
+
+3.0.0 removed the fallbacks that let 2.x read content saved by 1.x
+(`ianhobbs/kirby-slider-block`). Before upgrading to 3.x, move a 1.x site's own files over to the
+current names — or upgrade to 2.x first, which still reads both, and rename at leisure:
 
 ```bash
 composer remove ianhobbs/kirby-slider-block
-composer require ianhobbs/slider-block
+composer require ianhobbs/slider-block:^2.0   # on Kirby 5; 3.x after the renames below
 ```
 
-Then delete the old `site/plugins/` folder it left behind. Everything a 1.x site has already
-**saved** is read under both names, so nothing else has to change for the block to keep
-rendering:
+| What | 1.x name | Current name | Where to change it |
+|---|---|---|---|
+| Block type | `swiper` | `slider` | `"type":"swiper"` in content files, and `fieldsets:` in blueprints |
+| File blueprint | `swiper-image` | `slider-image` | `Template: swiper-image` in each image's `.txt` file |
+| Named srcsets | `swiper-horiz` / `swiper-vert` | `slider-horiz` / `slider-vert` | `thumbs.srcsets` in `site/config/config.php` |
+| LQIP presets | `swiper-lqip-horiz` / `-vert` | `slider-lqip-horiz` / `-vert` | `thumbs.presets` in `site/config/config.php` |
+| Content keys | `slider_height` / `slider_height_unit` | `height` / `height_unit` | block content in content files |
+| Model class | `IanHobbs\Swiper\SwiperBlock` | `IanHobbs\Slider\SliderBlock` | templates and snippets that type-hint it |
+| Model method | `sliderHeight()` | `fixedHeight()` | templates and snippets |
+| Option keys | 1.x prefix | `ianhobbs.slider-block.*` | `site/config/config.php` |
+| CSS | `.swiper-block`, `.swiper-slide-caption`, `--swiper-block-*`, … | `.slider-block`, `.slider-slide-caption`, `--slider-block-*`, … | the site's own stylesheets |
+| JavaScript | `.swiper-block`, `data-swiper-config`, `window.initSwiperBlocks`, `el._swiperInstance` | `.slider-block`, `data-slider-config`, `window.initSliderBlocks`, `el._sliderInstance` | forked snippets and site scripts |
 
-| Renamed | 1.x name | 2.x name |
-|---|---|---|
-| Block type | `swiper` | `slider` |
-| File blueprint | `swiper-image` | `slider-image` |
-| Named srcsets | `swiper-horiz` / `swiper-vert` | `slider-horiz` / `slider-vert` |
-| LQIP presets | `swiper-lqip-horiz` / `-vert` | `slider-lqip-horiz` / `-vert` |
-| Content keys | `slider_height` / `slider_height_unit` | `height` / `height_unit` |
-| Model class | `IanHobbs\Swiper\SwiperBlock` | `IanHobbs\Slider\SliderBlock` |
-| Model method | `sliderHeight()` | `fixedHeight()` |
+Swiper's own classes — `.swiper`, `.swiper-slide`, `.swiper-wrapper`, `.swiper-button-*`,
+`.swiper-pagination`, and every `--swiper-*` property that is not `--swiper-block-*` — belong
+to the library and never changed.
 
-Those fallbacks are **not permanent** — they go when the 1.x line is retired, so move your
-content and preset names over when convenient.
-
-### What does not fall back
-
-**Option keys.** The option prefix follows the package name, so anything you set under the 1.x
-prefix in `site/config/config.php` must move to `ianhobbs.slider-block.*`. Keys left under the
-old prefix are ignored and the option silently returns to its default.
-
-**Asset URLs.** Plugin assets are served from `/media/plugins/{plugin-id}/`, so they now live
-at `/media/plugins/ianhobbs/slider-block/`. The block resolves its own asset URLs, so this only
-matters if you hardcoded the old path in a template — see
-[Manual asset loading](#manual-asset-loading) for the way that survives a rename.
-
-**CSS class names and custom properties.** `.swiper-block`, `.swiper-slide-caption`,
-`.swiper-slide__img`, `--swiper-block-fixed-height` and the rest are now `.slider-block`,
-`.slider-slide-caption`, `.slider-slide__img`, `--slider-block-fixed-height`. A site with its
-own overrides for those has to rename its selectors. Swiper's own classes — `.swiper`,
-`.swiper-slide`, `.swiper-wrapper`, `.swiper-button-*`, `.swiper-pagination`, and every
-`--swiper-*` property that is not `--swiper-block-*` — belong to the library and are unchanged.
-
-The bundled JavaScript does still initialise 1.x markup (`.swiper-block` /
-`data-swiper-config`), and `window.initSwiperBlocks` still works, for sites running a forked
-copy of the old snippet.
+Plugin assets are served from `/media/plugins/ianhobbs/slider-block/`. The block resolves its
+own asset URLs, so this only matters for a template that hardcoded the 1.x path — see
+[Manual asset loading](#manual-asset-loading).
 
 ---
 

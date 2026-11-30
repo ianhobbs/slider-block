@@ -6,7 +6,7 @@ through [`maintenance/CHECKLIST.md`](maintenance/CHECKLIST.md).**
 ## Branches
 
 - `main` is the **3.x line** (Kirby 6, Vue 3 Panel), not released yet. The port is done (see
-  [Kirby 6 port](#kirby-6-port-3x) below); 3.0.0 is still to be tagged. Run `composer update`
+  [Kirby 6 port](#kirby-6-port-3x) below), released as 3.0.0 on 2026-11-30. Run `composer update`
   in `dev/` after switching to `main` from the 2.x worktree's setup, so it installs Kirby 6.
 - `2.x` is the **Kirby 5 line**, cut from `v2.0.1` on 2026-11-30: bug and security fixes only,
   tagged `v2.0.x` on that branch. Its DEVELOPMENT.md covers releasing from it.
@@ -318,31 +318,13 @@ matches what the frontend renders.
 
 ---
 
-## The 1.x compatibility surface
+## 1.x compatibility — removed in 3.0.0
 
-2.0.0 renamed everything the plugin owns. What a site has already *saved* could not be renamed
-with it — its content files, the images it uploaded, templates it maintains — so each of those
-is read under both names. The fallbacks are deliberately all in one place per layer:
-
-| Layer | Where | What it covers |
-|---|---|---|
-| Block type, blueprints, snippets, class | `index.php` | `swiper` block type + `blocks/swiper`, `files/swiper-image`, `class_alias()` for `IanHobbs\Swiper\SwiperBlock` |
-| Named srcsets / thumb presets | `SliderBlock::resolveThumbName()` | `swiper-horiz`, `swiper-vert`, `swiper-lqip-*` |
-| Content keys | `SliderBlock::heightValue()` | `slider_height`, `slider_height_unit` |
-| Panel preview | `src/SliderBlock.vue` | the same two content keys, and the `swiper` block registration in `src/index.js` |
-| Frontend markup | `src/frontend/slider-block.js` | `.swiper-block`, `data-swiper-config`, `window.initSwiperBlocks`, `el._swiperInstance` |
-
-`dev/tests/Feature/LegacyCompatTest.php` is the contract for all of it — retiring the 1.x line
-means deleting that file and the code it names, together and deliberately.
-
-Two things have **no** fallback, both deliberate. **Option keys** follow the package name, so a
-site must move its own `config.php` keys to `ianhobbs.slider-block.*`; an old key is ignored and
-the option returns to its default. **CSS class names** are the site's to fix too: anything
-overriding `.swiper-block` or `--swiper-block-*` must rename its selectors. Swiper's own classes
-are untouched.
-
-Asset URLs moved with the plugin id to `/media/plugins/ianhobbs/slider-block/`, which breaks a
-template that hardcoded the old path rather than resolving it through `$plugin->asset()`.
+2.x read content saved by 1.x under both names: the `swiper` block type, `swiper-image` file
+template, `swiper-*` srcsets and presets, `slider_height` content keys, the
+`IanHobbs\Swiper\SwiperBlock` class and `sliderHeight()`, and the 1.x frontend markup and JS
+globals. 3.0.0 dropped all of it, with `LegacyCompatTest.php`; README's "Coming from 1.x" lists
+what a site has to rename. The fallbacks still live on the `2.x` branch.
 
 ---
 
@@ -375,8 +357,7 @@ Done on `feat/kirby6`, 2026-11-30, against Kirby 6.0.0 (PHP 8.4). What changed, 
 Checked in the browser on Kirby 6.0.0: the preview shows all thumbnails, slide count, height,
 effect and autoplay; the drawer opens with all five tabs and the slide form with its file;
 the page renders the slider (Swiper initialised, fade + autoplay, all images loaded); no
-console errors or Vue warnings. A 1.x `swiper` block also previews and edits, **if** the
-layout field's `fieldsets` lists `swiper` — otherwise its drawer is empty, on Kirby 5 too.
+console errors or Vue warnings.
 
 Also fixed on the way, and worth cherry-picking to `2.x`: the Controls tab asked for an icon
 called `panel`, which neither Kirby 5 nor 6 has; it's `settings` now.

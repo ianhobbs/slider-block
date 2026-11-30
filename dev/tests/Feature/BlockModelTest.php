@@ -130,9 +130,9 @@ test('aspectStyle is empty in native mode with no explicit height', function () 
     expect(makeBlock()->aspectStyle())->toBe('');
 });
 
-// ── sliderHeight (explicit container height) ──────────────────────────────────
+// ── fixedHeight (explicit container height) ───────────────────────────────────
 
-test('sliderHeight returns a CSS length, or null when auto (0)', function () {
+test('fixedHeight returns a CSS length, or null when auto (0)', function () {
     expect(makeBlock(['height' => '0'])->fixedHeight())->toBeNull();
     expect(makeBlock(['height' => '600'])->fixedHeight())->toBe('600px');
     expect(makeBlock(['height' => '80', 'height_unit' => 'vh'])->fixedHeight())->toBe('80vh');

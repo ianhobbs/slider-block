@@ -54,21 +54,16 @@ window.Swiper = Swiper;
   /**
    * Initialise all .slider-block elements not yet initialised.
    * Safe to call multiple times (Turbo, htmx, manual re-init).
-   *
-   * `.swiper-block` and `data-swiper-config` are the 1.x markup. This bundle is
-   * loaded by the plugin's own snippet, which emits the new names — but a site
-   * running a forked copy of the 1.x snippet emits the old ones, and would
-   * otherwise get a page of dead carousels. Remove with the 1.x line.
    */
   function initSliderBlocks() {
-    document.querySelectorAll('.slider-block, .swiper-block').forEach(function (el) {
+    document.querySelectorAll('.slider-block').forEach(function (el) {
 
       // ── Skip already-initialised instances ─────────────────────────────────
       if (el._sliderInstance) return;
 
       // ── Parse PHP-injected config ───────────────────────────────────────────
       var raw = {};
-      var json = el.dataset.sliderConfig || el.dataset.swiperConfig;
+      var json = el.dataset.sliderConfig;
       try {
         if (json) {
           raw = JSON.parse(json);
@@ -195,7 +190,6 @@ window.Swiper = Swiper;
       // ── Initialise ───────────────────────────────────────────────────────────
       var swiper = new Swiper(el, config);
       el._sliderInstance = swiper;
-      el._swiperInstance = swiper; // 1.x property name; remove with the 1.x line
 
       // ── LQIP blur-up ─────────────────────────────────────────────────────────
       // Reveal the full-res image once loaded, fading out the blurred placeholder.
@@ -231,6 +225,5 @@ window.Swiper = Swiper;
 
   // Expose for manual re-init if needed
   window.initSliderBlocks = initSliderBlocks;
-  window.initSwiperBlocks = initSliderBlocks; // 1.x name; remove with the 1.x line
 
 }());
