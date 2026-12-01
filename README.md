@@ -660,8 +660,8 @@ This plugin is published as free, open-source software under the MIT License. It
 The final credit should go to the original developer of the source code.
 Copyright (c) 2019 Vladimir Kharlampidi - thanks for a well considered slider kit.!!
 
-## Environemnt Costs [ * * * * *]
+## Code Weight [ * * * * *]
 
-This plugin uses a reduced set of static assets giving it a deployed weight of 38kb
+This plugin uses a reduced set of static assets giving it a deployed weight of  ~ 39kb.
 
 Ian Hobbs
