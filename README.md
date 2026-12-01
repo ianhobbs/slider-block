@@ -6,7 +6,7 @@
 
 A [Kirby CMS](https://getkirby.com). layout block plugin that renders a full-featured [Swiper 14](https://swiperjs.com/) carousel with a Panel editor, responsive WebP images, lazy loading, and LQIP blur-up placeholders.
 
-Swiper ships pre-bundled with the plugin — no CDN, no npm, and no build step required to use it. No site config required either: images are handled entirely by the plugin.
+Swiper ships pre-bundled with the plugin. Images are handled entirely by the plugin.
 
 **Current release:** 3.0.0 · **Requires:** Kirby 6 · PHP 8.3+
 
@@ -29,7 +29,7 @@ On Kirby 5? Use [Slider Block 2.x](https://github.com/ianhobbs/slider-block/tree
 composer require ianhobbs/slider-block
 ```
 
-This installs to `site/plugins/slider-block/` — not `vendor/` — via
+This installs to `site/plugins/slider-block/` via
 [`getkirby/composer-installer`](https://github.com/getkirby/composer-installer), so Kirby
 auto-loads it. Composer refuses to install 3.x next to Kirby 5.
 
@@ -40,9 +40,6 @@ Clone into your site's `site/plugins/` directory:
 ```bash
 git clone https://github.com/ianhobbs/slider-block site/plugins/slider-block
 ```
-
-A ZIP or git copy of 3.x on a Kirby 5 site switches itself off and logs why, rather than
-breaking the Panel.
 
 ---
 
@@ -57,7 +54,7 @@ composer require ianhobbs/slider-block:^3.0
 Nothing else changes: the block type, field names, options, snippet markup, CSS classes and
 thumb preset names are the same as 2.x, so content saved by 2.x renders and edits as before.
 
-## Coming from 1.x
+## Coming from 1.x ?
 
 3.0.0 removed the fallbacks that let 2.x read content saved by 1.x
 (`ianhobbs/kirby-slider-block`). Before upgrading to 3.x, move a 1.x site's own files over to the
@@ -67,6 +64,8 @@ current names — or upgrade to 2.x first, which still reads both, and rename at
 composer remove ianhobbs/kirby-slider-block
 composer require ianhobbs/slider-block:^2.0   # on Kirby 5; 3.x after the renames below
 ```
+
+## Files
 
 | What | 1.x name | Current name | Where to change it |
 |---|---|---|---|
@@ -86,7 +85,7 @@ Swiper's own classes — `.swiper`, `.swiper-slide`, `.swiper-wrapper`, `.swiper
 to the library and never changed.
 
 Plugin assets are served from `/media/plugins/ianhobbs/slider-block/`. The block resolves its
-own asset URLs, so this only matters for a template that hardcoded the 1.x path — see
+own asset URLs — see
 [Manual asset loading](#manual-asset-loading).
 
 ---
@@ -660,5 +659,9 @@ This plugin is published as free, open-source software under the MIT License. It
 
 The final credit should go to the original developer of the source code.
 Copyright (c) 2019 Vladimir Kharlampidi - thanks for a well considered slider kit.!!
+
+## Environemnt Costs [ * * * * *]
+
+This plugin uses a reduced set of static assets giving it a deployed weight of 38kb
 
 Ian Hobbs
